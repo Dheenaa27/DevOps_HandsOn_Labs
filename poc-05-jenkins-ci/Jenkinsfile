@@ -1,0 +1,93 @@
+pipeline {
+    agent {
+        label 'poc05'
+    }
+
+    options {
+        timestamps()
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                deleteDir()
+                checkout scm
+            }
+        }
+
+        stage('Prepare Environment') {
+            steps {
+                dir('poc-05-jenkins-ci') {
+                    sh '''
+                        python3 --version
+                        python3 -m venv .venv
+                        .venv/bin/python -m pip --version
+                    '''
+                }
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                dir('poc-05-jenkins-ci') {
+                    sh '''
+                        .venv/bin/python -m pip install \
+                            -r app/requirements.txt
+                    '''
+                }
+            }
+        }
+
+        stage('Automated Tests') {
+            steps {
+                dir('poc-05-jenkins-ci') {
+                    sh '''
+                        mkdir -p reports
+                        .venv/bin/python -m pytest tests/ -v \
+                            --junitxml=reports/pytest.xml
+                    '''
+                }
+            }
+            post {
+                always {
+                    junit 'poc-05-jenkins-ci/reports/pytest.xml'
+                }
+            }
+        }
+
+        stage('Package Application') {
+            steps {
+                dir('poc-05-jenkins-ci') {
+                    sh '''
+                        mkdir -p dist
+                        tar -czf dist/poc05-app.tar.gz \
+                            app/main.py app/requirements.txt
+                    '''
+                }
+            }
+        }
+
+        stage('Archive Artifact') {
+            steps {
+                archiveArtifacts(
+                    artifacts: 'poc-05-jenkins-ci/dist/*.tar.gz',
+                    fingerprint: true
+                )
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'POC 05 CI Pipeline completed successfully.'
+        }
+        failure {
+            echo 'CI Pipeline failed. Review the console output.'
+        }
+        always {
+            echo 'POC 05 Pipeline execution completed.'
+        }
+    }
+}

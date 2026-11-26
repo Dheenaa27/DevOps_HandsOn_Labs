@@ -1,0 +1,31 @@
+
+.secrets/
+
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Test cache and generated reports
+.pytest_cache/
+reports/
+dist/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# SSH private keys
+id_rsa
+id_ed25519
+*.pem
+*.key
+
+# Temporary and backup files
+*.bak
+*.log
+.DS_Store
