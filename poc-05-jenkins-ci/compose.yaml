@@ -13,7 +13,7 @@ services:
   jenkins-agent:
     build:
       context: ./jenkins-agent
-    image: poc05-jenkins-agent:1.0
+    image: poc05-jenkins-agent:1.1
     container_name: poc05-jenkins-agent
     environment:
       JENKINS_AGENT_SSH_PUBKEY: ${JENKINS_AGENT_SSH_PUBKEY}
