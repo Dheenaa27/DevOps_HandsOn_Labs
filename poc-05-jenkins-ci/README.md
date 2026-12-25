@@ -608,4 +608,3 @@ automated tests, documentation and screenshot evidence.
 The project demonstrates a production-oriented Continuous Integration
 workflow in a hands-on lab environment. Automated deployment and
 Continuous Delivery remain outside the scope of this POC.
-
